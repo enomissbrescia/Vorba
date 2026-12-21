@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vorbă" />
+  <title>Vorbă — Learn Real Romanian in 60s/Day</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            midnight: '#0b1020',
+            slatecard: '#131b31',
+            coral: '#ff5e5b',
+            amberflame: '#ffb703',
+            emeraldmaster: '#10b981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0b1020;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      user-select: none;
+    }
+    input, textarea { user-select: text; }
+
+    /* Glassmorphic Card */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(23, 33, 58, 0.85), rgba(15, 23, 42, 0.92));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Fever Mode Animated Glow */
+    @keyframes feverGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 94, 91, 0.55), 0 0 36px rgba(255, 183, 3, 0.35); border-color: rgba(255, 183, 3, 0.85); }
+      50% { box-shadow: 0 0 28px rgba(255, 183, 3, 0.75), 0 0 50px rgba(255, 94, 91, 0.5); border-color: rgba(255, 94, 91, 0.95); }
+    }
+    .fever-active {
+      animation: feverGlow 1.4s ease-in-out infinite;
+    }
+
+    /* Pop & Shake Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-38px) scale(1.15); opacity: 0; }
+    }
+    .xp-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      animation: floatUp 0.85s ease-out forwards;
+    }
+
+    /* Ring transition */
+    .ring-progress {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+    }
+
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Safe area bottom padding for mobile */
+    .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center bg-[#0b1020] text-slate-100 antialiased">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- Main Mobile App Shell -->
+  <div class="w-full max-w-md min-h-screen flex flex-col relative">
+
+    <!-- Top Header -->
+    <header id="app-header" class="sticky top-0 z-30 bg-[#0b1020]/90 backdrop-blur-md border-b border-slate-800/70 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-coral to-amberflame flex items-center justify-center shadow-lg shadow-coral/20 font-black text-slate-950 text-lg">
+          V
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-lg tracking-tight leading-none">Vorbă</h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-400/20">RO</span>
+          </div>
+          <div id="sync-status-badge" class="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span>Connecting...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Streak Pill -->
+        <div id="header-streak-pill" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-bold">
+          <span id="header-flame" class="text-sm grayscale opacity-60 transition-all">🔥</span>
+          <span id="header-streak-val">0</span>
+        </div>
+        <!-- XP Pill -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-bold text-amber-300">
+          <span>⚡</span>
+          <span id="header-xp-val">0</span>
+        </div>
+        <!-- Mute Toggle -->
+        <button id="btn-mute" onclick="toggleSound()" class="w-8 h-8 rounded-full bg-slate-800/90 border border-slate-700/80 flex items-center justify-center text-sm active:scale-90 transition" title="Toggle Sound">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-safe overflow-y-auto no-scrollbar">
+      <!-- Views rendered by JS -->
+    </main>
+
+    <!-- Bottom Navigation Bar (4 Tabs) -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-800/80 nav-safe">
+      <div class="grid grid-cols-4 h-16">
+        <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center justify-center gap-1 text-coral transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span class="text-[11px] font-semibold">Today</span>
+        </button>
+        <button onclick="switchTab('tracks')" data-tab="tracks" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          <span class="text-[11px] font-semibold">Tracks</span>
+        </button>
+        <button onclick="switchTab('vault')" data-tab="vault" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="text-[11px] font-semibold">Vault</span>
+        </button>
+        <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="text-[11px] font-semibold">Stats</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Full-Screen Sprint Overlay -->
+    <div id="sprint-overlay" class="fixed inset-0 z-40 bg-[#0b1020] hidden flex-col items-center">
+      <div class="w-full max-w-md h-full flex flex-col px-4 pt-4 pb-6">
+        <!-- Sprint Top Bar -->
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <button onclick="confirmExitSprint()" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-slate-300 active:scale-90 transition">
+            ✕
+          </button>
+
+          <!-- Live 60s Timer Bar -->
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="sprint-timer-label" class="text-slate-300">0:00 / 1:00</span>
+              <span id="sprint-overtime-badge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-coral text-slate-950 text-[10px] font-black uppercase tracking-wider animate-pulse">
+                OVERTIME 2x XP
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/60">
+              <div id="sprint-timer-bar" class="h-full bg-gradient-to-r from-coral to-amberflame rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Combo Badge -->
+          <div id="sprint-combo-badge" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-black text-slate-300 min-w-[54px] text-center transition-all">
+            x1
+          </div>
+        </div>
+
+        <!-- Sprint Dynamic Question Area -->
+        <div id="sprint-stage" class="flex-1 flex flex-col justify-between overflow-y-auto no-scrollbar">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Modal Overlay (No browser alert/confirm) -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div id="modal-box" class="w-full max-w-sm glass-card rounded-3xl p-6 animate-pop">
+        <h3 id="modal-title" class="text-lg font-extrabold text-white mb-2"></h3>
+        <div id="modal-body" class="text-sm text-slate-300 leading-relaxed mb-5"></div>
+        <div id="modal-actions" class="flex gap-2.5 justify-end"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DYNAMIC PWA MANIFEST & INSTALL HELPER
+    // =========================================================================
+    (function injectPWAManifest() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff5e5b"/><stop offset="100%" stop-color="#ffb703"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0b1020"/><rect x="32" y="32" width="448" height="448" rx="90" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="280" fill="#0b1020">V</text></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+      const manifest = {
+        name: "Vorbă — Romanian in 60s/Day",
+        short_name: "Vorbă",
+        description: "High-dopamine, practical Romanian language learning PWA.",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0b1020",
+        theme_color: "#0f172a",
+        orientation: "portrait",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      try {
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestURL = URL.createObjectURL(blob);
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = manifestURL;
+        document.head.appendChild(link);
+
+        const appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = iconUrl;
+        document.head.appendChild(appleIcon);
+      } catch (e) {
+        console.warn("Manifest injection skipped:", e);
+      }
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      renderCurrentTab();
+    });
+
+    // =========================================================================
+    // 2. CURRICULUM: 50 REAL-WORLD ROMANIAN PHRASES ACROSS 5 TRACKS
+    // =========================================================================
+    const TRACKS = [
+      { id: "survival", name: "Survival & Warmth", icon: "🤝", color: "from-rose-500 to-orange-400", desc: "Natural greetings, warmth, gratitude & polite rescues." },
+      { id: "verbs", name: "Power Verbs & Frames", icon: "⚡", color: "from-amber-400 to-yellow-500", desc: "High-leverage sentence starters you use 100x a day." },
+      { id: "cafe", name: "Table, Café & Hospitality", icon: "☕", color: "from-emerald-400 to-teal-500", desc: "Order like a local, toast with friends & praise food." },
+      { id: "grammar", name: "Romanian Grammar Hacks", icon: "🧬", color: "from-indigo-400 to-purple-500", desc: "Enclitic articles, 'să' connectors & polite switches decoded." },
+      { id: "spoken", name: "Spoken Romanian & Flow", icon: "🔥", color: "from-pink-500 to-rose-500", desc: "Real conversational glue Romanians actually say." }
+    ];
+
+    const CURRICULUM = [
+      // --- TRACK 1: SURVIVAL & WARMTH (10) ---
+      { id: "sw1", track: "survival", ro: "Ce mai faci?", en: "How are you doing?", phonetic: "cheh my fahch", tag: "Casual Greeting", xray: "'Mai' adds warmth/continuity—literally 'What more do you do?'", cloze: { s: "Ce ___ faci?", a: "mai" } },
+      { id: "sw2", track: "survival", ro: "Mă bucur să te văd", en: "I'm glad to see you", phonetic: "muh BOO-koor suh teh vuhd", tag: "Warmth", xray: "'Mă bucur' is reflexive ('I gladden myself') + 'să' connects to the verb 'văd'.", cloze: { s: "Mă ___ să te văd", a: "bucur" } },
+      { id: "sw3", track: "survival", ro: "Cu plăcere", en: "You're welcome / With pleasure", phonetic: "koo pluh-CHEH-reh", tag: "Polite", xray: "Literally 'with pleasure'—used everywhere after 'Mulțumesc' or 'Mersi'.", cloze: { s: "Cu ___", a: "plăcere" } },
+      { id: "sw4", track: "survival", ro: "Nu-i nimic", en: "No problem / It's nothing", phonetic: "nooy nee-MEEK", tag: "Reassurance", xray: "'Nu-i' is the natural spoken contraction of 'Nu este' (it is not).", cloze: { s: "___ nimic", a: "Nu-i" } },
+      { id: "sw5", track: "survival", ro: "Scuză-mă, nu am înțeles", en: "Excuse me, I didn't understand", phonetic: "SKOO-zuh-muh, noo ahm oon-tseh-LES", tag: "Rescue", xray: "Past tense uses 'am' + participle 'înțeles' (understood).", cloze: { s: "Scuză-mă, nu am ___", a: "înțeles" } },
+      { id: "sw6", track: "survival", ro: "Poți să repeți mai rar?", en: "Can you repeat more slowly?", phonetic: "pohts suh reh-PETS my rahr", tag: "Rescue", xray: "'Mai rar' literally means 'more rarely/spaced out'—how Romanians say 'slower'.", cloze: { s: "Poți să repeți mai ___?", a: "rar" } },
+      { id: "sw7", track: "survival", ro: "Să ai o zi frumoasă!", en: "Have a wonderful day!", phonetic: "suh eye oh zee froo-MWAH-suh", tag: "Farewell", xray: "Starting with 'Să' + verb ('ai' = you have) creates a warm wish.", cloze: { s: "Să ai o zi ___!", a: "frumoasă" } },
+      { id: "sw8", track: "survival", ro: "Ne auzim mai târziu", en: "Talk to you later", phonetic: "neh ah-oo-ZEEM my toor-ZEEW", tag: "Farewell", xray: "Literally 'We hear each other later'—super natural for calls and texts.", cloze: { s: "Ne ___ mai târziu", a: "auzim" } },
+      { id: "sw9", track: "survival", ro: "Mersi mult!", en: "Thanks a lot!", phonetic: "mehr-SEE moolt", tag: "Gratitude", xray: "Borrowed from French, 'Mersi' is the relaxed everyday cousin of 'Mulțumesc'.", cloze: { s: "___ mult!", a: "Mersi" } },
+      { id: "sw10", track: "survival", ro: "Toate bune?", en: "All good?", phonetic: "TWAH-teh BOO-neh", tag: "Casual Check-in", xray: "Feminine plural 'toate' (all things) + 'bune' (good) is a snappy greeting.", cloze: { s: "___ bune?", a: "Toate" } },
+
+      // --- TRACK 2: POWER VERBS & SENTENCE FRAMES (10) ---
+      { id: "pv1", track: "verbs", ro: "Aș vrea să încerc", en: "I would like to try", phonetic: "ahsh vreh-ah suh oon-CHERK", tag: "Power Frame", xray: "'Aș vrea să...' is your golden polite frame for wanting anything.", cloze: { s: "Aș ___ să încerc", a: "vrea" } },
+      { id: "pv2", track: "verbs", ro: "Pot să întreb ceva?", en: "Can I ask something?", phonetic: "poht suh oon-TREB cheh-VAH", tag: "Power Frame", xray: "'Pot să...' (I can...) connects directly to any present-tense action.", cloze: { s: "___ să întreb ceva?", a: "Pot" } },
+      { id: "pv3", track: "verbs", ro: "Trebuie să plec", en: "I have to leave", phonetic: "TREH-boo-yeh suh plehk", tag: "Necessity", xray: "'Trebuie' never changes form—it's always 'trebuie să' + the personal verb.", cloze: { s: "___ să plec", a: "Trebuie" } },
+      { id: "pv4", track: "verbs", ro: "Nu știu încă", en: "I don't know yet", phonetic: "noo shtew OON-kuh", tag: "Honesty", xray: "'Știu' (I know) + 'încă' (still/yet) is essential in daily conversation.", cloze: { s: "Nu ___ încă", a: "știu" } },
+      { id: "pv5", track: "verbs", ro: "Am nevoie de ajutor", en: "I need help", phonetic: "ahm neh-VOY-eh deh ah-zhoo-TOR", tag: "Essential", xray: "Literally 'I have need of help'—'am nevoie de' works with any noun.", cloze: { s: "Am ___ de ajutor", a: "nevoie" } },
+      { id: "pv6", track: "verbs", ro: "Îmi place foarte mult", en: "I like it very much", phonetic: "oom PLAH-cheh FWAHR-teh moolt", tag: "Preference", xray: "Literally 'It pleases me very much'—'îmi' means 'to me'.", cloze: { s: "Îmi ___ foarte mult", a: "place" } },
+      { id: "pv7", track: "verbs", ro: "Nu pot astăzi", en: "I can't today", phonetic: "noo poht AHS-tuhz", tag: "Scheduling", xray: "Just put 'nu' right before 'pot' (I can). 'Astăzi' is often shortened to 'azi'.", cloze: { s: "Nu pot ___", a: "astăzi" } },
+      { id: "pv8", track: "verbs", ro: "Vreau să învăț română", en: "I want to learn Romanian", phonetic: "vrew suh oon-VUHTS roh-MOO-nuh", tag: "Identity", xray: "'Vreau să' (I want to) + 'învăț' (I learn)—both verbs match 'I'.", cloze: { s: "Vreau să ___ română", a: "învăț" } },
+      { id: "pv9", track: "verbs", ro: "Unde mergem?", en: "Where are we going?", phonetic: "OON-deh MEHR-jem", tag: "Planning", xray: "The '-em' ending on 'mergem' already means 'we', so you drop 'noi'.", cloze: { s: "___ mergem?", a: "Unde" } },
+      { id: "pv10", track: "verbs", ro: "Ce părere ai?", en: "What do you think?", phonetic: "cheh puh-REH-reh eye", tag: "Opinion", xray: "Literally 'What opinion do you have?'—much more natural than 'Ce crezi?'", cloze: { s: "Ce ___ ai?", a: "părere" } },
+
+      // --- TRACK 3: TABLE, CAFÉ & HOSPITALITY (10) ---
+      { id: "cf1", track: "cafe", ro: "O cafea, vă rog", en: "A coffee, please", phonetic: "oh kah-FEH-ah, vuh rohg", tag: "Café", xray: "'Vă rog' is the polite 'please' (to a waiter or stranger); 'te rog' is for friends.", cloze: { s: "O cafea, vă ___", a: "rog" } },
+      { id: "cf2", track: "cafe", ro: "Poftă bună!", en: "Enjoy your meal!", phonetic: "POHF-tuh BOO-nuh", tag: "Dining", xray: "Literally 'Good appetite!'—said before eating and even to strangers nearby.", cloze: { s: "___ bună!", a: "Poftă" } },
+      { id: "cf3", track: "cafe", ro: "E absolut delicios!", en: "It's absolutely delicious!", phonetic: "eh ahb-soh-LOOT deh-lee-CHOHS", tag: "Compliment", xray: "'E' is the everyday short form of 'Este' (it is).", cloze: { s: "E absolut ___!", a: "delicios" } },
+      { id: "cf4", track: "cafe", ro: "Nota, vă rog", en: "The bill, please", phonetic: "NOH-tah, vuh rohg", tag: "Restaurant", xray: "'Notă' becomes 'Nota' (the bill) by turning '-ă' into '-a' at the end!", cloze: { s: "___, vă rog", a: "Nota" } },
+      { id: "cf5", track: "cafe", ro: "Noroc!", en: "Cheers! / Good luck!", phonetic: "noh-ROHK", tag: "Toast", xray: "Means 'luck'—used when clinking glasses, wishing luck, or even after a sneeze!", cloze: { s: "___!", a: "Noroc" } },
+      { id: "cf6", track: "cafe", ro: "Mai vrei ceva?", en: "Do you want anything else?", phonetic: "my vrey cheh-VAH", tag: "Hospitality", xray: "'Mai' before a verb adds 'more / else'.", cloze: { s: "___ vrei ceva?", a: "Mai" } },
+      { id: "cf7", track: "cafe", ro: "Sunt sătul, mulțumesc", en: "I'm full, thank you", phonetic: "soont suh-TOOL, mool-tsoo-MESK", tag: "Dining", xray: "Masculine: 'sătul'; feminine: 'sătulă'. Essential at a Romanian grandmother's table!", cloze: { s: "Sunt ___, mulțumesc", a: "sătul" } },
+      { id: "cf8", track: "cafe", ro: "Ce îmi recomanzi?", en: "What do you recommend?", phonetic: "cheh oom reh-koh-MAHNZ", tag: "Restaurant", xray: "'Îmi recomanzi' = 'you recommend to me'.", cloze: { s: "Ce îmi ___?", a: "recomanzi" } },
+      { id: "cf9", track: "cafe", ro: "Plătesc cu cardul", en: "I'm paying by card", phonetic: "pluh-TESK koo KAHR-dool", tag: "Payment", xray: "'Card' + '-ul' = 'cardul' (the card). Romanian glues 'the' to the end!", cloze: { s: "Plătesc cu ___", a: "cardul" } },
+      { id: "cf10", track: "cafe", ro: "Apă plată sau minerală?", en: "Still or sparkling water?", phonetic: "AH-puh PLAH-tuh sow mee-neh-RAH-luh", tag: "Café", xray: "Every waiter asks this—'plată' (flat/still) vs 'minerală' (sparkling).", cloze: { s: "Apă ___ sau minerală?", a: "plată" } },
+
+      // --- TRACK 4: ROMANIAN GRAMMAR HACKS (10) ---
+      { id: "gr1", track: "grammar", ro: "Omul este aici", en: "The man/person is here", phonetic: "OH-mool YEHS-teh ah-EECH", tag: "Enclitic 'The'", xray: "HACK: Masculine 'om' + '-ul' = 'omul' (the man). 'The' attaches to the END!", cloze: { s: "___ este aici", a: "Omul" } },
+      { id: "gr2", track: "grammar", ro: "Casa este mare", en: "The house is big", phonetic: "KAH-sah YEHS-teh MAH-reh", tag: "Enclitic 'The'", xray: "HACK: Feminine 'casă' swaps '-ă' for '-a' -> 'casa' (the house).", cloze: { s: "___ este mare", a: "Casa" } },
+      { id: "gr3", track: "grammar", ro: "Cafeaua e fierbinte", en: "The coffee is hot", phonetic: "kah-FEH-wah eh fyer-BEEN-teh", tag: "Enclitic 'The'", xray: "HACK: Nouns ending in '-ea' (cafea) add '-ua' -> 'cafeaua' (the coffee).", cloze: { s: "___ e fierbinte", a: "Cafeaua" } },
+      { id: "gr4", track: "grammar", ro: "Prietenul meu", en: "My friend", phonetic: "pree-EH-teh-nool mehw", tag: "Possession", xray: "HACK: Possessives come AFTER the noun, and the noun takes '-ul' ('the friend my').", cloze: { s: "___ meu", a: "Prietenul" } },
+      { id: "gr5", track: "grammar", ro: "Vreau să vorbesc", en: "I want to speak", phonetic: "vrew suh vor-BESK", tag: "'Să' Connector", xray: "HACK: Romanian uses 'să' instead of 'to'—and conjugates BOTH verbs!", cloze: { s: "Vreau ___ vorbesc", a: "să" } },
+      { id: "gr6", track: "grammar", ro: "Pot să vin mâine", en: "I can come tomorrow", phonetic: "poht suh veen MOOY-neh", tag: "'Să' Connector", xray: "HACK: 'Pot' (I can) + 'să' + 'vin' (I come). No infinitive needed!", cloze: { s: "Pot să ___ mâine", a: "vin" } },
+      { id: "gr7", track: "grammar", ro: "Cum vă numiți?", en: "What is your name? (Polite)", phonetic: "koom vuh noo-MEETS", tag: "Polite Switch", xray: "HACK: Use 'vă' + '-ți' verb ending to show respect to elders or strangers.", cloze: { s: "Cum ___ numiți?", a: "vă" } },
+      { id: "gr8", track: "grammar", ro: "Cum te cheamă?", en: "What's your name? (Casual)", phonetic: "koom teh KYAH-muh", tag: "Casual Switch", xray: "HACK: Literally 'How does it call you?'—used with peers and new friends.", cloze: { s: "Cum te ___?", a: "cheamă" } },
+      { id: "gr9", track: "grammar", ro: "Nu am timp", en: "I don't have time", phonetic: "noo ahm teemp", tag: "Negation", xray: "HACK: Just drop 'Nu' right in front of the verb. No 'do/does' helper!", cloze: { s: "___ am timp", a: "Nu" } },
+      { id: "gr10", track: "grammar", ro: "N-am văzut nimic", en: "I didn't see anything", phonetic: "nahm vuh-ZOOT nee-MEEK", tag: "Double Negative", xray: "HACK: Romanian LOVES double negatives ('N-am' + 'nimic')—it's 100% required!", cloze: { s: "N-am văzut ___", a: "nimic" } },
+
+      // --- TRACK 5: SPOKEN ROMANIAN & REAL FLOW (10) ---
+      { id: "sp1", track: "spoken", ro: "Hai să mergem!", en: "Let's go!", phonetic: "high suh MEHR-jem", tag: "Action", xray: "'Hai!' is the Swiss-army knife of Romanian—'come on / let's'!", cloze: { s: "___ să mergem!", a: "Hai" } },
+      { id: "sp2", track: "spoken", ro: "Pe bune?", en: "Seriously? / For real?", phonetic: "peh BOO-neh", tag: "Reaction", xray: "Super common colloquial reaction—literally 'on good ones?'.", cloze: { s: "Pe ___?", a: "bune" } },
+      { id: "sp3", track: "spoken", ro: "Nu are rost", en: "There's no point", phonetic: "noo AH-reh rohst", tag: "Real Flow", xray: "'Rost' means purpose/sense—'nu are rost' = it makes no sense to bother.", cloze: { s: "Nu are ___", a: "rost" } },
+      { id: "sp4", track: "spoken", ro: "Depinde de situație", en: "It depends on the situation", phonetic: "deh-PEEN-deh deh see-twah-TSEE-eh", tag: "Nuance", xray: "'Depinde de' maps cleanly to 'depends on'.", cloze: { s: "___ de situație", a: "Depinde" } },
+      { id: "sp5", track: "spoken", ro: "Stai puțin!", en: "Wait a second!", phonetic: "stye poo-TSEEN", tag: "Everyday", xray: "Literally 'Stay a little!'—used constantly to pause someone.", cloze: { s: "___ puțin!", a: "Stai" } },
+      { id: "sp6", track: "spoken", ro: "Nicio problemă", en: "No problem", phonetic: "NEE-choh proh-BLEH-muh", tag: "Reassurance", xray: "'Nicio' (feminine 'not a single') matches feminine 'problemă'.", cloze: { s: "___ problemă", a: "Nicio" } },
+      { id: "sp7", track: "spoken", ro: "Mi-e dor de tine", en: "I miss you", phonetic: "myeh dohr deh TEE-neh", tag: "Iconic Romanian", xray: "'Dor' is an iconic Romanian word for deep longing—'Mi-e dor de...' = I miss...", cloze: { s: "Mi-e ___ de tine", a: "dor" } },
+      { id: "sp8", track: "spoken", ro: "Ce tare!", en: "How cool! / Awesome!", phonetic: "cheh TAH-reh", tag: "Reaction", xray: "'Tare' literally means 'strong/hard', but in speech 'Ce tare!' = 'So cool!'", cloze: { s: "Ce ___!", a: "tare" } },
+      { id: "sp9", track: "spoken", ro: "Lasă, mă ocup eu", en: "Leave it, I'll handle it", phonetic: "LAH-suh, muh oh-KOOP yew", tag: "Helpful", xray: "'Mă ocup' means 'I take care of it'—adding 'eu' at the end emphasizes 'I will'.", cloze: { s: "Lasă, mă ___ eu", a: "ocup" } },
+      { id: "sp10", track: "spoken", ro: "Hai noroc!", en: "Hey there! / Cheers!", phonetic: "high noh-ROHK", tag: "Warm Greeting", xray: "Friendly, upbeat way to say hello or toast among friends.", cloze: { s: "Hai ___!", a: "noroc" } }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & FIRESTORE PERSISTENCE
+    // =========================================================================
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const DEFAULT_STATE = {
+      xp: 0,
+      streak: 0,
+      lastGoalMetDate: null,
+      dailyGoalSeconds: 60,
+      activityHistory: {}, // { "YYYY-MM-DD": seconds }
+      srs: {},             // { cardId: { level: 0..5, nextReview: timestamp } }
+      soundEnabled: true,
+      hapticsEnabled: true,
+      totalSessions: 0
+    };
+
+    let state = structuredClone(DEFAULT_STATE);
+    let currentTab = "today";
+    let vaultSearch = "";
+    let vaultFilter = "all";
+    let expandedXray = new Set();
+
+    // Firebase handles
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubSnapshot = null;
+    let syncMode = "connecting"; // connecting | synced | offline
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "vorba-romanian-pwa";
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          setSyncStatus("offline", "Local Session (Export JSON to backup)");
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Auth BEFORE any Firestore query
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          setSyncStatus("offline", "Offline Mode");
+          return;
+        }
+
+        // RULE 1: Strict private user path
+        const docRef = doc(db, "artifacts", appId, "users", currentUser.uid, "vorba_data", "progress");
+        unsubSnapshot = onSnapshot(
+          docRef,
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              state = {
+                ...DEFAULT_STATE,
+                ...data,
+                activityHistory: data.activityHistory || {},
+                srs: data.srs || {}
+              };
+            }
+            setSyncStatus("synced", "Cloud Synced");
+            updateHeaderUI();
+            if (!sprint.active) renderCurrentTab();
+          },
+          (err) => {
+            console.error("Firestore snapshot error:", err);
+            setSyncStatus("offline", "Sync paused");
+          }
+        );
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setSyncStatus("offline", "Local Session");
+      }
+    }
+
+    async function saveProgress() {
+      updateHeaderUI();
+      if (!db || !currentUser) return;
+      try {
+        const docRef = doc(db, "artifacts", appId, "users", currentUser.uid, "vorba_data", "progress");
+        await setDoc(docRef, { ...state, updatedAt: Date.now() }, { merge: true });
+        setSyncStatus("synced", "Cloud Synced");
+      } catch (err) {
+        console.error("Save error:", err);
+        setSyncStatus("offline", "Sync retry pending");
+      }
+    }
+
+    function setSyncStatus(mode, label) {
+      syncMode = mode;
+      const el = document.getElementById("sync-status-badge");
+      if (!el) return;
+      const dotColor = mode === "synced" ? "bg-emerald-400" : mode === "connecting" ? "bg-amber-400 animate-pulse" : "bg-slate-400";
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span><span>${label}</span>`;
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API SYNTHESIZER, HAPTICS & ROMANIAN TTS
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function vibrate(pattern) {
+      if (state.hapticsEnabled && navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+    }
+
+    function playTapSound() {
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.05);
+    }
+
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C5 D5 E5 G5 A5 C6
+    function playCorrectChime(combo) {
+      vibrate(25);
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const freq = PENTATONIC[Math.min(combo, PENTATONIC.length - 1)];
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.14);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+
+    function playWrongThud() {
+      vibrate([30, 40, 30]);
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.22);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    function playGoalFanfare() {
+      vibrate([40, 50, 40, 50, 90]);
+      if (!state.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5]; // Cmaj9 arpeggio
+      notes.forEach((freq, i) => {
+        const now = ctx.currentTime + i * 0.075;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.56);
+      });
+    }
+
+    // Native Romanian Speech Synthesis
+    window.speakRo = function(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Speech synthesis not supported on this browser", "info");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ro-RO";
+        utter.rate = rate;
+        const voices = window.speechSynthesis.getVoices();
+        const roVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ro"));
+        if (roVoice) utter.voice = roVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("TTS error:", e);
+      }
+    };
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    // =========================================================================
+    // 5. CONFETTI & FLOATING XP
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ff5e5b", "#ffb703", "#10b981", "#6366f1", "#f472b6", "#38bdf8"];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -12 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 14,
+        life: 1
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38;
+          p.rot += p.vrot;
+          p.life -= 0.012;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function spawnFloatingXP(amount, overtime = false) {
+      const el = document.createElement("div");
+      el.className = `xp-float font-black text-lg ${overtime ? "text-amber-300" : "text-emerald-400"}`;
+      el.style.left = "50%";
+      el.style.top = "38%";
+      el.style.transform = "translateX(-50%)";
+      el.textContent = `+${amount} XP${overtime ? " 🔥" : ""}`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    // =========================================================================
+    // 6. HELPERS: SRS, RANKS, TOASTS & MODALS
+    // =========================================================================
+    function getTodaySeconds() {
+      return state.activityHistory[todayKey()] || 0;
+    }
+
+    function getRank(xp) {
+      if (xp >= 2000) return { title: "Maestru", icon: "👑", next: 5000 };
+      if (xp >= 1000) return { title: "Povestitor", icon: "🔥", next: 2000 };
+      if (xp >= 450)  return { title: "Localnic", icon: "🌟", next: 1000 };
+      if (xp >= 150)  return { title: "Călător", icon: "🧭", next: 450 };
+      return { title: "Începător", icon: "🌱", next: 150 };
+    }
+
+    function getDueCards() {
+      const now = Date.now();
+      return CURRICULUM.filter(c => {
+        const s = state.srs[c.id];
+        return s && s.level > 0 && s.nextReview <= now;
+      });
+    }
+
+    function getCardStatus(id) {
+      const s = state.srs[id];
+      if (!s || s.level === 0) return { label: "New", cls: "bg-slate-700/80 text-slate-300" };
+      if (s.level <= 2) return { label: "Learning", cls: "bg-amber-500/20 text-amber-300 border border-amber-500/30" };
+      if (s.level <= 4) return { label: "Sharp", cls: "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" };
+      return { label: "Mastered", cls: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" };
+    }
+
+    function updateSRS(cardId, correct) {
+      const now = Date.now();
+      const cur = state.srs[cardId] || { level: 0, nextReview: now };
+      if (correct) {
+        const nextLevel = Math.min(5, cur.level + 1);
+        const intervalsHours = [0, 4, 18, 48, 120, 336];
+        state.srs[cardId] = {
+          level: nextLevel,
+          nextReview: now + intervalsHours[nextLevel] * 3600 * 1000
+        };
+      } else {
+        state.srs[cardId] = {
+          level: Math.max(1, cur.level - 1),
+          nextReview: now + 10 * 60 * 1000 // 10 min
+        };
+      }
+    }
+
+    function normalizeDiacritics(str) {
+      return str
+        .toLowerCase()
+        .replace(/[ăâ]/g, "a")
+        .replace(/î/g, "i")
+        .replace(/[șş]/g, "s")
+        .replace(/[țţ]/g, "t")
+        .replace(/[.,!?¡¿'"]/g, "")
+        .trim();
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const bg = type === "success" ? "bg-emerald-600/95 border-emerald-400/40" : type === "warn" ? "bg-amber-600/95 border-amber-400/40" : "bg-slate-800/95 border-slate-600/50";
+      el.className = `px-4 py-2.5 rounded-2xl border text-xs font-bold text-white shadow-xl backdrop-blur-md animate-pop ${bg}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s";
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function openModal(title, bodyHTML, actions) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHTML;
+      const actEl = document.getElementById("modal-actions");
+      actEl.innerHTML = "";
+      actions.forEach(a => {
+        const btn = document.createElement("button");
+        btn.className = a.cls || "px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-700 text-white";
+        btn.textContent = a.label;
+        btn.onclick = () => {
+          closeModal();
+          if (a.onClick) a.onClick();
+        };
+        actEl.appendChild(btn);
+      });
+      const ov = document.getElementById("modal-overlay");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+    }
+
+    function closeModal() {
+      const ov = document.getElementById("modal-overlay");
+      ov.classList.add("hidden");
+      ov.classList.remove("flex");
+    }
+
+    function updateHeaderUI() {
+      const metToday = getTodaySeconds() >= state.dailyGoalSeconds;
+      const flame = document.getElementById("header-flame");
+      if (flame) {
+        flame.className = metToday ? "text-sm transition-all scale-110" : "text-sm grayscale opacity-60 transition-all";
+      }
+      const sv = document.getElementById("header-streak-val");
+      if (sv) sv.textContent = state.streak;
+      const xv = document.getElementById("header-xp-val");
+      if (xv) xv.textContent = state.xp;
+      const mb = document.getElementById("btn-mute");
+      if (mb) mb.textContent = state.soundEnabled ? "🔊" : "🔇";
+    }
+
+    window.toggleSound = function() {
+      state.soundEnabled = !state.soundEnabled;
+      updateHeaderUI();
+      if (state.soundEnabled) playTapSound();
+      saveProgress();
+    };
+
+    // =========================================================================
+    // 7. NAVIGATION & VIEWS (TODAY, TRACKS, VAULT, STATS)
+    // =========================================================================
+    window.switchTab = function(tab) {
+      playTapSound();
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("text-coral", active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+      renderCurrentTab();
+    };
+
+    function renderCurrentTab() {
+      const main = document.getElementById("main-content");
+      if (currentTab === "today") main.innerHTML = renderTodayView();
+      else if (currentTab === "tracks") main.innerHTML = renderTracksView();
+      else if (currentTab === "vault") main.innerHTML = renderVaultView();
+      else if (currentTab === "stats") main.innerHTML = renderStatsView();
+    }
+
+    function renderTodayView() {
+      const sec = getTodaySeconds();
+      const goal = state.dailyGoalSeconds;
+      const pct = Math.min(100, Math.round((sec / goal) * 100));
+      const met = sec >= goal;
+      const radius = 62;
+      const circ = 2 * Math.PI * radius;
+      const offset = circ - (pct / 100) * circ;
+      const rank = getRank(state.xp);
+      const dueCount = getDueCards().length;
+      const mins = Math.floor(sec / 60);
+      const remSec = sec % 60;
+      const timeText = `${mins}:${String(remSec).padStart(2, "0")}`;
+      const goalText = `${Math.floor(goal / 60)}m`;
+
+      return `
+        <div class="space-y-4 animate-pop">
+          <!-- Install Banner (if installable) -->
+          ${deferredInstallPrompt ? `
+            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between border-coral/40">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl">📱</span>
+                <div>
+                  <div class="text-xs font-extrabold text-white">Install Vorbă on Android</div>
+                  <div class="text-[11px] text-slate-400">Add to Home Screen for instant 1-tap sprints</div>
+                </div>
+              </div>
+              <button onclick="triggerPWAInstall()" class="px-3 py-1.5 rounded-xl bg-coral text-slate-950 font-extrabold text-xs active:scale-95 transition">Install</button>
+            </div>
+          ` : ""}
+
+          <!-- 60-Second Daily Goal Ring Card -->
+          <div class="glass-card rounded-3xl p-5 flex flex-col items-center text-center relative overflow-hidden">
+            <div class="w-full flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Daily Goal (${goalText})</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 text-[11px] font-bold">
+                ${rank.icon} ${rank.title}
+              </span>
+            </div>
+
+            <!-- Circular Progress SVG -->
+            <div class="relative w-40 h-40 my-1 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 150 150">
+                <circle cx="75" cy="75" r="${radius}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="12" />
+                <circle cx="75" cy="75" r="${radius}" fill="none"
+                  stroke="${met ? "#10b981" : "#ff5e5b"}"
+                  stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+                  class="ring-progress" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-3xl font-black tracking-tight ${met ? "text-emerald-400" : "text-white"}">${timeText}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider mt-0.5 ${met ? "text-amber-300" : "text-slate-400"}">
+                  ${met ? "🔥 OVERTIME 2x XP" : `${Math.max(0, goal - sec)}s to flame`}
+                </span>
+              </div>
+            </div>
+
+            <!-- Primary CTA -->
+            <button onclick="startSprint('smart')" class="w-full mt-3 py-4 rounded-2xl bg-gradient-to-r from-coral via-orange-500 to-amberflame text-slate-950 font-black text-base shadow-lg shadow-coral/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
+              <span>⚡</span>
+              <span>${met ? "Start Overtime 2x Sprint" : "Start 60-Second Sprint"}</span>
+            </button>
+            <p class="text-[11px] text-slate-400 mt-2.5">Zero hearts. Zero lockouts. Pure Romanian flow.</p>
+          </div>
+
+          <!-- Quick Launch Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="startSprint('srs')" class="glass-card rounded-2xl p-4 text-left active:scale-[0.98] transition hover:border-emerald-500/40">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">🧠</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${dueCount > 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+                  ${dueCount} due
+                </span>
+              </div>
+              <div class="font-extrabold text-sm text-white">Smart SRS Review</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Lock in fading phrases</div>
+            </button>
+
+            <button onclick="startSprint('track', 'grammar')" class="glass-card rounded-2xl p-4 text-left active:scale-[0.98] transition hover:border-indigo-500/40">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">🧬</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/20 text-indigo-300">Decoded</span>
+              </div>
+              <div class="font-extrabold text-sm text-white">Grammar Hacks</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Enclitic 'the' & 'să'</div>
+            </button>
+          </div>
+
+          <!-- Daily Romanian Spotlight -->
+          ${renderDailySpotlight()}
+        </div>
+      `;
+    }
+
+    function renderDailySpotlight() {
+      const idx = new Date().getDate() % CURRICULUM.length;
+      const card = CURRICULUM[idx];
+      return `
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">✨ Phrase of the Day</span>
+            <button onclick="speakRo('${card.ro.replace(/'/g, "\\'")}', 1.0)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white active:scale-95 transition">🔊 Listen</button>
+          </div>
+          <div class="text-lg font-extrabold text-white">${card.ro}</div>
+          <div class="text-xs text-slate-300 mt-0.5">${card.en} <span class="text-slate-500">• ${card.phonetic}</span></div>
+          <div class="mt-2.5 p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-400/20 text-[11px] text-indigo-200 leading-relaxed">
+            <strong class="text-indigo-300">Grammar X-Ray:</strong> ${card.xray}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTracksView() {
+      return `
+        <div class="space-y-3.5 animate-pop">
+          <div class="mb-1">
+            <h2 class="text-xl font-black text-white">Practical Tracks</h2>
+            <p class="text-xs text-slate-400">50 high-frequency Romanian phrases built for real life.</p>
+          </div>
+          ${TRACKS.map(t => {
+            const cards = CURRICULUM.filter(c => c.track === t.id);
+            const mastered = cards.filter(c => (state.srs[c.id]?.level || 0) >= 3).length;
+            const started = cards.filter(c => (state.srs[c.id]?.level || 0) >= 1).length;
+            const pct = Math.round((mastered / cards.length) * 100);
+            return `
+              <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${t.color} flex items-center justify-center text-xl shadow-md">
+                      ${t.icon}
+                    </div>
+                    <div>
+                      <h3 class="font-extrabold text-sm text-white">${t.name}</h3>
+                      <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${t.desc}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3.5">
+                  <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-1">
+                    <span>${started}/${cards.length} practiced • ${mastered} sharp</span>
+                    <span class="text-emerald-400">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r ${t.color} rounded-full transition-all" style="width: ${Math.max(pct, started > 0 ? 8 : 0)}%"></div>
+                  </div>
+                </div>
+                <div class="mt-3.5 flex gap-2">
+                  <button onclick="startSprint('track', '${t.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-white active:scale-95 transition">
+                    ⚡ Sprint Track
+                  </button>
+                  <button onclick="openTrackInVault('${t.id}')" class="px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-bold text-slate-300 active:scale-95 transition">
+                    Preview (${cards.length})
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    window.openTrackInVault = function(trackId) {
+      vaultFilter = trackId;
+      switchTab("vault");
+    };
+
+    function renderVaultView() {
+      const filtered = CURRICULUM.filter(c => {
+        const matchesTrack = vaultFilter === "all" || c.track === vaultFilter;
+        const q = vaultSearch.trim().toLowerCase();
+        const matchesSearch = !q || c.ro.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q);
+        return matchesTrack && matchesSearch;
+      });
+
+      return `
+        <div class="space-y-3 animate-pop">
+          <div>
+            <h2 class="text-xl font-black text-white">Phrasebook & SRS Vault</h2>
+            <p class="text-xs text-slate-400">Tap audio to hear native Romanian or inspect Grammar X-Ray.</p>
+          </div>
+
+          <!-- Search Input -->
+          <input type="text" value="${vaultSearch}" oninput="onVaultSearch(this.value)"
+            placeholder="Search Romanian or English..."
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-coral" />
+
+          <!-- Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="setVaultFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${vaultFilter === "all" ? "bg-coral text-slate-950" : "bg-slate-800 text-slate-300"}">All (50)</button>
+            ${TRACKS.map(t => `
+              <button onclick="setVaultFilter('${t.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${vaultFilter === t.id ? "bg-coral text-slate-950" : "bg-slate-800 text-slate-300"}">${t.icon} ${t.name.split(" ")[0]}</button>
+            `).join("")}
+          </div>
+
+          <!-- Cards List -->
+          <div class="space-y-2.5">
+            ${filtered.length === 0 ? `<div class="text-center py-8 text-sm text-slate-500">No phrases match your search.</div>` : filtered.map(c => {
+              const st = getCardStatus(c.id);
+              const isOpen = expandedXray.has(c.id);
+              return `
+                <div class="glass-card rounded-2xl p-3.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-sm text-white">${c.ro}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                      </div>
+                      <div class="text-xs text-slate-300 mt-0.5">${c.en}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${c.phonetic} • <span class="text-slate-400">${c.tag}</span></div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="speakRo('${c.ro.replace(/'/g, "\\'")}', 1.0)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm active:scale-90 transition" title="Normal speed">🔊</button>
+                      <button onclick="speakRo('${c.ro.replace(/'/g, "\\'")}', 0.7)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-300 active:scale-90 transition" title="Slow speed">🐢</button>
+                    </div>
+                  </div>
+                  <button onclick="toggleXray('${c.id}')" class="mt-2 text-[11px] font-bold text-indigo-400 hover:text-indigo-300">
+                    ${isOpen ? "▾ Hide Grammar X-Ray" : "▸ Grammar X-Ray"}
+                  </button>
+                  ${isOpen ? `<div class="mt-1.5 p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-400/20 text-[11px] text-indigo-200 leading-relaxed">${c.xray}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    window.onVaultSearch = function(val) { vaultSearch = val; renderCurrentTab(); };
+    window.setVaultFilter = function(f) { playTapSound(); vaultFilter = f; renderCurrentTab(); };
+    window.toggleXray = function(id) {
+      playTapSound();
+      if (expandedXray.has(id)) expandedXray.delete(id);
+      else expandedXray.add(id);
+      renderCurrentTab();
+    };
+
+    function renderStatsView() {
+      const totalSeconds = Object.values(state.activityHistory).reduce((a, b) => a + b, 0);
+      const totalMins = Math.round(totalSeconds / 60);
+      const counts = { new: 0, learning: 0, sharp: 0, mastered: 0 };
+      CURRICULUM.forEach(c => {
+        const lvl = state.srs[c.id]?.level || 0;
+        if (lvl === 0) counts.new++;
+        else if (lvl <= 2) counts.learning++;
+        else if (lvl <= 4) counts.sharp++;
+        else counts.mastered++;
+      });
+
+      // 14-day heatmap
+      const days = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const sec = state.activityHistory[key] || 0;
+        const label = d.toLocaleDateString("en", { weekday: "narrow" });
+        days.push({ key, sec, label });
+      }
+
+      return `
+        <div class="space-y-4 animate-pop">
+          <h2 class="text-xl font-black text-white">Stats & Settings</h2>
+
+          <!-- Top Metrics -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="glass-card rounded-2xl p-3.5 text-center">
+              <div class="text-xl font-black text-amber-300">${state.xp}</div>
+              <div class="text-[11px] font-bold text-slate-400">Total XP</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5 text-center">
+              <div class="text-xl font-black text-coral">${state.streak}d</div>
+              <div class="text-[11px] font-bold text-slate-400">Streak</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5 text-center">
+              <div class="text-xl font-black text-emerald-400">${totalMins}m</div>
+              <div class="text-[11px] font-bold text-slate-400">Practiced</div>
+            </div>
+          </div>
+
+          <!-- 14-Day Heatmap -->
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold text-white">14-Day Consistency</span>
+              <span class="text-[11px] text-slate-400">Goal: ${Math.floor(state.dailyGoalSeconds / 60)}m/day</span>
+            </div>
+            <div class="grid grid-cols-7 gap-2">
+              ${days.map(d => {
+                const ratio = d.sec / state.dailyGoalSeconds;
+                let bg = "bg-slate-800/90 border-slate-700/60";
+                if (ratio >= 1) bg = "bg-emerald-500 border-emerald-400 shadow-sm shadow-emerald-500/40";
+                else if (ratio > 0) bg = "bg-amber-500/50 border-amber-400/50";
+                return `
+                  <div class="flex flex-col items-center gap-1">
+                    <div class="w-8 h-8 rounded-lg border ${bg} flex items-center justify-center text-[10px] font-bold text-white" title="${d.key}: ${d.sec}s">
+                      ${d.sec > 0 ? Math.min(99, Math.round(d.sec)) + "s" : ""}
+                    </div>
+                    <span class="text-[10px] text-slate-500 font-semibold">${d.label}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Mastery Breakdown -->
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-extrabold text-white mb-2.5">Curriculum Mastery (50 Phrases)</div>
+            <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-800">
+              <div style="width:${(counts.mastered / 50) * 100}%" class="bg-emerald-500"></div>
+              <div style="width:${(counts.sharp / 50) * 100}%" class="bg-indigo-500"></div>
+              <div style="width:${(counts.learning / 50) * 100}%" class="bg-amber-400"></div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 mt-3 text-center text-[11px]">
+              <div><span class="font-black text-emerald-400">${counts.mastered}</span><div class="text-slate-400">Mastered</div></div>
+              <div><span class="font-black text-indigo-400">${counts.sharp}</span><div class="text-slate-400">Sharp</div></div>
+              <div><span class="font-black text-amber-300">${counts.learning}</span><div class="text-slate-400">Learning</div></div>
+              <div><span class="font-black text-slate-300">${counts.new}</span><div class="text-slate-400">New</div></div>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="glass-card rounded-2xl p-4 space-y-4">
+            <div class="text-xs font-extrabold text-white">Daily Goal & Preferences</div>
+
+            <div>
+              <div class="text-[11px] text-slate-400 mb-2">Daily Target</div>
+              <div class="grid grid-cols-4 gap-2">
+                ${[60, 180, 300, 600].map(sec => `
+                  <button onclick="setDailyGoal(${sec})" class="py-2 rounded-xl text-xs font-extrabold border transition ${state.dailyGoalSeconds === sec ? "bg-coral text-slate-950 border-coral" : "bg-slate-800 text-slate-300 border-slate-700"}">
+                    ${sec / 60}m
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <span class="text-xs font-bold text-slate-200">Sound Effects & Chimes</span>
+              <button onclick="toggleSound(); renderCurrentTab();" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.soundEnabled ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+                ${state.soundEnabled ? "ON" : "OFF"}
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <span class="text-xs font-bold text-slate-200">Android Haptics (Vibration)</span>
+              <button onclick="toggleHaptics()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${state.hapticsEnabled ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">
+                ${state.hapticsEnabled ? "ON" : "OFF"}
+              </button>
+            </div>
+          </div>
+
+          <!-- Backup & Android Install -->
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-extrabold text-white">Progress Backup & Android App</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportProgressJSON()" class="py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white active:scale-95 transition">⬇ Export JSON</button>
+              <button onclick="openImportModal()" class="py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white active:scale-95 transition">⬆ Import JSON</button>
+            </div>
+            <button onclick="showAndroidInstallGuide()" class="w-full py-2.5 rounded-xl bg-indigo-500/20 border border-indigo-400/30 text-xs font-extrabold text-indigo-200 active:scale-95 transition">
+              📱 How to Install on Android Home Screen
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.setDailyGoal = function(sec) {
+      playTapSound();
+      state.dailyGoalSeconds = sec;
+      saveProgress();
+      renderCurrentTab();
+      showToast(`Daily goal set to ${sec / 60} min`, "success");
+    };
+
+    window.toggleHaptics = function() {
+      state.hapticsEnabled = !state.hapticsEnabled;
+      if (state.hapticsEnabled) vibrate(30);
+      saveProgress();
+      renderCurrentTab();
+    };
+
+    window.triggerPWAInstall = async function() {
+      if (!deferredInstallPrompt) {
+        showAndroidInstallGuide();
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      renderCurrentTab();
+    };
+
+    window.showAndroidInstallGuide = function() {
+      openModal(
+        "Install Vorbă on Android",
+        `<ol class="list-decimal pl-5 space-y-2 text-slate-300">
+          <li>Open this app in <strong>Google Chrome</strong> on your Android phone.</li>
+          <li>Tap the <strong>⋮ menu</strong> in the top-right corner.</li>
+          <li>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).</li>
+          <li>Vorbă will appear on your home screen like a native app with full-screen mode!</li>
+        </ol>`,
+        [{ label: "Got it!", cls: "px-4 py-2.5 rounded-xl bg-coral text-slate-950 font-extrabold text-sm" }]
+      );
+    };
+
+    window.exportProgressJSON = function() {
+      const json = JSON.stringify(state, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vorba-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON downloaded!", "success");
+    };
+
+    window.openImportModal = function() {
+      openModal(
+        "Import Progress Backup",
+        `<p class="mb-2 text-xs text-slate-400">Paste your exported Vorbă JSON below:</p>
+         <textarea id="import-json-input" rows="5" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-coral" placeholder='{"xp": ...}'></textarea>`,
+        [
+          { label: "Cancel", cls: "px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold" },
+          {
+            label: "Restore",
+            cls: "px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold",
+            onClick: () => {
+              try {
+                const raw = document.getElementById("import-json-input").value;
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.xp !== "number") throw new Error("Invalid format");
+                state = { ...DEFAULT_STATE, ...parsed };
+                saveProgress();
+                renderCurrentTab();
+                showToast("Progress restored!", "success");
+              } catch (e) {
+                showToast("Invalid backup JSON", "warn");
+              }
+            }
+          }
+        ]
+      );
+    };
+
+    // =========================================================================
+    // 8. SPRINT ENGINE & 4 DRILL MECHANICS
+    // =========================================================================
+    const sprint = {
+      active: false,
+      queue: [],
+      index: 0,
+      combo: 0,
+      sessionXP: 0,
+      correctCount: 0,
+      timerId: null,
+      goalCelebrated: false,
+      answered: false,
+      currentMode: "context",
+      architectPicked: []
+    };
+
+    window.startSprint = function(type, trackId = null) {
+      playTapSound();
+      let pool = [];
+      if (type === "track" && trackId) {
+        pool = CURRICULUM.filter(c => c.track === trackId);
+      } else if (type === "srs") {
+        pool = getDueCards();
+        if (pool.length < 5) {
+          const extras = CURRICULUM.filter(c => !pool.includes(c)).sort(() => Math.random() - 0.5);
+          pool = [...pool, ...extras.slice(0, 8 - pool.length)];
+        }
+      } else {
+        // Smart mix: due cards first, then unmastered, then random
+        const due = getDueCards();
+        const rest = CURRICULUM.filter(c => !due.includes(c)).sort((a, b) => (state.srs[a.id]?.level || 0) - (state.srs[b.id]?.level || 0));
+        pool = [...due, ...rest.slice(0, 12)].sort(() => Math.random() - 0.5);
+      }
+
+      sprint.active = true;
+      sprint.queue = pool.slice(0, 15);
+      sprint.index = 0;
+      sprint.combo = 0;
+      sprint.sessionXP = 0;
+      sprint.correctCount = 0;
+      sprint.goalCelebrated = getTodaySeconds() >= state.dailyGoalSeconds;
+      sprint.answered = false;
+
+      document.getElementById("sprint-overlay").classList.remove("hidden");
+      document.getElementById("sprint-overlay").classList.add("flex");
+
+      startSprintTimer();
+      renderSprintQuestion();
+    };
+
+    function startSprintTimer() {
+      clearInterval(sprint.timerId);
+      updateSprintTimerUI();
+      sprint.timerId = setInterval(() => {
+        const key = todayKey();
+        state.activityHistory[key] = (state.activityHistory[key] || 0) + 1;
+
+        if (!sprint.goalCelebrated && state.activityHistory[key] >= state.dailyGoalSeconds) {
+          sprint.goalCelebrated = true;
+          if (state.lastGoalMetDate !== key) {
+            state.streak += 1;
+            state.lastGoalMetDate = key;
+          }
+          playGoalFanfare();
+          launchConfetti();
+          showToast("🔥 60s Goal Crushed! OVERTIME 2x XP Active!", "success");
+          saveProgress();
+        }
+        updateSprintTimerUI();
+      }, 1000);
+    }
+
+    function updateSprintTimerUI() {
+      const sec = getTodaySeconds();
+      const goal = state.dailyGoalSeconds;
+      const pct = Math.min(100, (sec / goal) * 100);
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      const gMins = Math.floor(goal / 60);
+
+      document.getElementById("sprint-timer-label").textContent = `${mins}:${String(rem).padStart(2, "0")} / ${gMins}:00`;
+      const bar = document.getElementById("sprint-timer-bar");
+      bar.style.width = `${pct}%`;
+
+      const otBadge = document.getElementById("sprint-overtime-badge");
+      if (sec >= goal) {
+        bar.className = "h-full bg-gradient-to-r from-emerald-400 to-amber-400 rounded-full transition-all duration-500";
+        otBadge.classList.remove("hidden");
+      } else {
+        bar.className = "h-full bg-gradient-to-r from-coral to-amberflame rounded-full transition-all duration-500";
+        otBadge.classList.add("hidden");
+      }
+    }
+
+    function getComboMultiplier() {
+      if (sprint.combo >= 8) return 5;
+      if (sprint.combo >= 5) return 3;
+      if (sprint.combo >= 3) return 2;
+      return 1;
+    }
+
+    function updateComboUI() {
+      const mult = getComboMultiplier();
+      const badge = document.getElementById("sprint-combo-badge");
+      if (mult === 5) {
+        badge.textContent = "x5 🔥";
+        badge.className = "px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-coral to-amberflame text-slate-950 text-xs font-black min-w-[60px] text-center animate-pulse";
+      } else if (mult >= 2) {
+        badge.textContent = `x${mult} ⚡`;
+        badge.className = "px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black min-w-[54px] text-center";
+      } else {
+        badge.textContent = "x1";
+        badge.className = "px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-black text-slate-300 min-w-[54px] text-center";
+      }
+    }
+
+    function pickDrillMode(card) {
+      const words = card.ro.split(/\s+/);
+      const modes = ["context", "decode", "cloze"];
+      if (words.length >= 3) modes.push("architect");
+      return modes[sprint.index % modes.length];
+    }
+
+    function renderSprintQuestion() {
+      if (sprint.index >= sprint.queue.length) {
+        // Loop seamlessly if user wants to keep going in overtime!
+        sprint.queue = [...CURRICULUM].sort(() => Math.random() - 0.5).slice(0, 12);
+        sprint.index = 0;
+      }
+      sprint.answered = false;
+      sprint.architectPicked = [];
+      updateComboUI();
+
+      const card = sprint.queue[sprint.index];
+      const mode = pickDrillMode(card);
+      sprint.currentMode = mode;
+      const feverCls = getComboMultiplier() === 5 ? "fever-active" : "";
+      const stage = document.getElementById("sprint-stage");
+
+      if (mode === "context") {
+        const distractors = CURRICULUM.filter(c => c.id !== card.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [card, ...distractors].sort(() => Math.random() - 0.5);
+        stage.innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <div class="glass-card rounded-3xl p-5 ${feverCls}">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-coral/15 text-coral">Context Snap</span>
+                <span class="text-[11px] font-bold text-slate-400">${card.tag}</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-1">How do you say this naturally in Romanian?</p>
+              <h3 class="text-2xl font-black text-white leading-snug">${card.en}</h3>
+            </div>
+            <div class="space-y-2.5">
+              ${options.map(opt => `
+                <button onclick="handleOptionAnswer(this, '${opt.id === card.id}', '${opt.ro.replace(/'/g, "\\'")}')"
+                  class="opt-btn w-full p-4 rounded-2xl glass-card text-left font-bold text-sm text-white active:scale-[0.98] transition hover:border-slate-500">
+                  ${opt.ro}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div id="sprint-feedback" class="mt-4"></div>
+        `;
+      } else if (mode === "decode") {
+        const distractors = CURRICULUM.filter(c => c.id !== card.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [card, ...distractors].sort(() => Math.random() - 0.5);
+        setTimeout(() => speakRo(card.ro, 1.0), 200);
+        stage.innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <div class="glass-card rounded-3xl p-5 text-center ${feverCls}">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300">Listen & Decode</span>
+                <span class="text-[11px] font-bold text-slate-400">${card.tag}</span>
+              </div>
+              <div class="flex items-center justify-center gap-3 my-2">
+                <button onclick="speakRo('${card.ro.replace(/'/g, "\\'")}', 1.0)" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-coral to-amberflame text-slate-950 text-2xl flex items-center justify-center shadow-lg active:scale-90 transition">🔊</button>
+                <button onclick="speakRo('${card.ro.replace(/'/g, "\\'")}', 0.7)" class="px-3.5 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 active:scale-90 transition">🐢 0.7x</button>
+              </div>
+              <h3 class="text-xl font-black text-white mt-3">${card.ro}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${card.phonetic}</p>
+            </div>
+            <div class="space-y-2.5">
+              ${options.map(opt => `
+                <button onclick="handleOptionAnswer(this, '${opt.id === card.id}', '${card.ro.replace(/'/g, "\\'")}')"
+                  class="opt-btn w-full p-4 rounded-2xl glass-card text-left font-bold text-sm text-white active:scale-[0.98] transition hover:border-slate-500">
+                  ${opt.en}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div id="sprint-feedback" class="mt-4"></div>
+        `;
+      } else if (mode === "architect") {
+        const words = card.ro.split(/\s+/);
+        const shuffled = words.map((w, i) => ({ w, i })).sort(() => Math.random() - 0.5);
+        window._archShuffled = shuffled;
+        stage.innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <div class="glass-card rounded-3xl p-5 ${feverCls}">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Sentence Architect</span>
+                <span class="text-[11px] font-bold text-slate-400">${card.tag}</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-1">Tap the tiles to build the Romanian phrase:</p>
+              <h3 class="text-xl font-black text-white">${card.en}</h3>
+            </div>
+
+            <!-- Answer Tray -->
+            <div id="arch-tray" class="min-h-[68px] p-3 rounded-2xl bg-slate-900/90 border-2 border-dashed border-slate-700 flex flex-wrap gap-2 items-center">
+              <span class="text-xs text-slate-500">Tap words below...</span>
+            </div>
+
+            <!-- Shuffled Bank -->
+            <div id="arch-bank" class="flex flex-wrap gap-2 justify-center pt-1">
+              ${shuffled.map((item, idx) => `
+                <button id="arch-tile-${idx}" onclick="pickArchTile(${idx})"
+                  class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600/80 text-sm font-extrabold text-white shadow active:scale-90 transition">
+                  ${item.w}
+                </button>
+              `).join("")}
+            </div>
+
+            <button id="arch-check-btn" onclick="checkArchitect()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black text-sm active:scale-[0.98] transition">
+              Check Sentence
+            </button>
+          </div>
+          <div id="sprint-feedback" class="mt-4"></div>
+        `;
+      } else {
+        // Active Recall Cloze with Quick Diacritic Bar
+        stage.innerHTML = `
+          <div class="space-y-4 animate-pop">
+            <div class="glass-card rounded-3xl p-5 ${feverCls}">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">Active Recall Cloze</span>
+                <span class="text-[11px] font-bold text-slate-400">${card.tag}</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-1">${card.en}</p>
+              <h3 class="text-2xl font-black text-white tracking-tight">${card.cloze.s}</h3>
+            </div>
+
+            <!-- Quick-Tap Diacritic Bar -->
+            <div class="flex items-center justify-center gap-2">
+              ${["ă", "â", "î", "ș", "ț"].map(ch => `
+                <button type="button" onclick="insertDiacritic('${ch}')"
+                  class="w-11 h-10 rounded-xl bg-slate-800 border border-slate-600/80 text-base font-extrabold text-amber-300 active:scale-90 transition">
+                  ${ch}
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="flex gap-2">
+              <input id="cloze-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+                placeholder="Type missing word..."
+                onkeydown="if(event.key==='Enter') checkCloze()"
+                class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-base font-bold text-white focus:outline-none focus:border-coral" />
+              <button onclick="checkCloze()" class="px-5 rounded-2xl bg-gradient-to-r from-coral to-amberflame text-slate-950 font-black text-sm active:scale-95 transition">
+                Go
+              </button>
+            </div>
+          </div>
+          <div id="sprint-feedback" class="mt-4"></div>
+        `;
+        setTimeout(() => document.getElementById("cloze-input")?.focus(), 120);
+      }
+    }
+
+    window.insertDiacritic = function(ch) {
+      playTapSound();
+      const inp = document.getElementById("cloze-input");
+      if (!inp) return;
+      const start = inp.selectionStart || inp.value.length;
+      const end = inp.selectionEnd || inp.value.length;
+      inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+      inp.focus();
+      inp.setSelectionRange(start + 1, start + 1);
+    };
+
+    window.pickArchTile = function(idx) {
+      if (sprint.answered) return;
+      playTapSound();
+      if (sprint.architectPicked.includes(idx)) return;
+      sprint.architectPicked.push(idx);
+      const tile = document.getElementById(`arch-tile-${idx}`);
+      if (tile) tile.classList.add("opacity-25", "pointer-events-none");
+      renderArchTray();
+    };
+
+    window.removeArchTile = function(pos) {
+      if (sprint.answered) return;
+      playTapSound();
+      const idx = sprint.architectPicked.splice(pos, 1)[0];
+      const tile = document.getElementById(`arch-tile-${idx}`);
+      if (tile) tile.classList.remove("opacity-25", "pointer-events-none");
+      renderArchTray();
+    };
+
+    function renderArchTray() {
+      const tray = document.getElementById("arch-tray");
+      if (!tray) return;
+      if (sprint.architectPicked.length === 0) {
+        tray.innerHTML = `<span class="text-xs text-slate-500">Tap words below...</span>`;
+        return;
+      }
+      tray.innerHTML = sprint.architectPicked.map((idx, pos) => `
+        <button onclick="removeArchTile(${pos})" class="px-3.5 py-2 rounded-xl bg-indigo-500/30 border border-indigo-400/50 text-sm font-extrabold text-white active:scale-90 transition">
+          ${window._archShuffled[idx].w}
+        </button>
+      `).join("");
+    }
+
+    window.checkArchitect = function() {
+      if (sprint.answered) return;
+      const card = sprint.queue[sprint.index];
+      const built = sprint.architectPicked.map(i => window._archShuffled[i].w).join(" ");
+      const isCorrect = normalizeDiacritics(built) === normalizeDiacritics(card.ro);
+      speakRo(card.ro, 1.0);
+      completeSprintStep(isCorrect, card);
+    };
+
+    window.checkCloze = function() {
+      if (sprint.answered) return;
+      const card = sprint.queue[sprint.index];
+      const inp = document.getElementById("cloze-input");
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      const exact = val.toLowerCase() === card.cloze.a.toLowerCase();
+      const forgiving = normalizeDiacritics(val) === normalizeDiacritics(card.cloze.a);
+      speakRo(card.ro, 1.0);
+      if (exact) {
+        completeSprintStep(true, card);
+      } else if (forgiving) {
+        completeSprintStep(true, card, `Close! Watch the diacritic: "${card.cloze.a}"`);
+      } else {
+        completeSprintStep(false, card);
+      }
+    };
+
+    window.handleOptionAnswer = function(btn, isCorrectStr, spokenText) {
+      if (sprint.answered) return;
+      const isCorrect = isCorrectStr === "true";
+      const card = sprint.queue[sprint.index];
+      speakRo(spokenText, 1.0);
+
+      document.querySelectorAll(".opt-btn").forEach(b => b.classList.add("pointer-events-none", "opacity-60"));
+      btn.classList.remove("opacity-60");
+      if (isCorrect) {
+        btn.classList.add("!border-emerald-400", "!bg-emerald-500/20");
+      } else {
+        btn.classList.add("!border-rose-500", "!bg-rose-500/20", "animate-shake");
+      }
+      completeSprintStep(isCorrect, card);
+    };
+
+    function completeSprintStep(isCorrect, card, note = "") {
+      sprint.answered = true;
+      updateSRS(card.id, isCorrect);
+
+      const fb = document.getElementById("sprint-feedback");
+      if (isCorrect) {
+        sprint.combo += 1;
+        sprint.correctCount += 1;
+        const overtime = getTodaySeconds() >= state.dailyGoalSeconds;
+        const gained = 10 * getComboMultiplier() * (overtime ? 2 : 1);
+        sprint.sessionXP += gained;
+        state.xp += gained;
+        playCorrectChime(sprint.combo - 1);
+        spawnFloatingXP(gained, overtime);
+        updateComboUI();
+        saveProgress();
+
+        fb.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 animate-pop space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-emerald-300 text-sm">✨ Spot on! ${note ? `<span class="text-amber-300 font-bold text-xs ml-1">${note}</span>` : ""}</span>
+              <button onclick="speakRo('${card.ro.replace(/'/g, "\\'")}', 0.85)" class="text-xs font-bold text-emerald-200">🔊</button>
+            </div>
+            <div class="text-xs text-slate-200"><strong>${card.ro}</strong> — ${card.en}</div>
+            <div class="text-[11px] text-emerald-200/80">${card.xray}</div>
+            <button onclick="nextSprintCard()" class="w-full mt-2 py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm active:scale-[0.98] transition">
+              Continue →
+            </button>
+          </div>
+        `;
+      } else {
+        // Zero punishing hearts! Reset combo & re-queue 2 cards later
+        sprint.combo = 0;
+        playWrongThud();
+        updateComboUI();
+        const reinsertAt = Math.min(sprint.queue.length, sprint.index + 3);
+        sprint.queue.splice(reinsertAt, 0, card);
+        saveProgress();
+
+        fb.innerHTML = `
+          <div class="p-4 rounded-2xl bg-rose-500/15 border border-rose-400/40 animate-pop space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-rose-300 text-sm">Not quite — we'll retry in 2 cards!</span>
+              <button onclick="speakRo('${card.ro.replace(/'/g, "\\'")}', 0.8)" class="text-xs font-bold text-rose-200">🔊</button>
+            </div>
+            <div class="text-xs text-white"><strong>${card.ro}</strong> — ${card.en}</div>
+            <div class="p-2 rounded-xl bg-slate-900/70 text-[11px] text-indigo-200">
+              <strong class="text-indigo-300">Grammar X-Ray:</strong> ${card.xray}
+            </div>
+            <button onclick="nextSprintCard()" class="w-full mt-2 py-3 rounded-xl bg-rose-500 text-white font-black text-sm active:scale-[0.98] transition">
+              Got it →
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    window.nextSprintCard = function() {
+      playTapSound();
+      sprint.index += 1;
+      renderSprintQuestion();
+    };
+
+    window.confirmExitSprint = function() {
+      const met = getTodaySeconds() >= state.dailyGoalSeconds;
+      if (met || sprint.correctCount === 0) {
+        finishSprint();
+        return;
+      }
+      openModal(
+        "Finish Sprint Early?",
+        `<p>You've earned <strong>+${sprint.sessionXP} XP</strong> so far. Only <strong>${Math.max(0, state.dailyGoalSeconds - getTodaySeconds())}s</strong> left to light your daily flame!</p>`,
+        [
+          { label: "Keep Going", cls: "px-4 py-2.5 rounded-xl bg-coral text-slate-950 font-extrabold text-xs" },
+          { label: "End Sprint", cls: "px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs", onClick: finishSprint }
+        ]
+      );
+    };
+
+    function finishSprint() {
+      clearInterval(sprint.timerId);
+      sprint.active = false;
+      state.totalSessions += 1;
+      document.getElementById("sprint-overlay").classList.add("hidden");
+      document.getElementById("sprint-overlay").classList.remove("flex");
+      saveProgress();
+      renderCurrentTab();
+      if (sprint.sessionXP > 0) {
+        showToast(`Sprint complete! +${sprint.sessionXP} XP earned ⚡`, "success");
+      }
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP APP
+    // =========================================================================
+    window.onload = function() {
+      updateHeaderUI();
+      renderCurrentTab();
+      initFirebase();
+    };
+  </script>
+</body>
+</html>
