@@ -126,12 +126,21 @@
       border-radius: 50%;
       background: var(--emerald);
       box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
     .save-pill.pulsing .save-dot {
       transform: scale(1.6);
       background: var(--amber);
+    }
+
+    .save-pill.error {
+      color: #fda4af;
+    }
+
+    .save-pill.error .save-dot {
+      background: var(--rose);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.8);
     }
 
     .top-stats {
@@ -260,7 +269,7 @@
       border-radius: 10px;
     }
 
-    /* Install Banner */
+    /* Install & Storage Warning Banners */
     .install-banner {
       display: none;
       align-items: center;
@@ -274,6 +283,20 @@
     }
 
     .install-banner.show { display: flex; }
+
+    .warn-banner {
+      display: none;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .warn-banner.show { display: block; }
 
     /* Practice Session Header */
     .session-meta {
@@ -723,6 +746,7 @@
     .stage-learning { background: var(--amber-soft); color: #fcd34d; }
     .stage-familiar { background: var(--blue-soft); color: #93c5fd; }
     .stage-mastered { background: var(--emerald-soft); color: #6ee7b7; }
+    .stage-err { background: var(--rose-soft); color: #fda4af; }
 
     /* Profile & Heatmap */
     .heatmap {
@@ -751,6 +775,22 @@
     .heat-cell.part {
       background: rgba(245, 158, 11, 0.25);
       color: #fef3c7;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .diag-pill {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .setting-row {
@@ -911,9 +951,9 @@
         <img src="./icon-192.png" alt="Vorbă" />
         <div>
           <div class="brand-title">Vorbă</div>
-          <div id="savePill" class="save-pill">
+          <div id="savePill" class="save-pill" onclick="switchTab('profile')" title="Storage status">
             <span class="save-dot"></span>
-            <span id="saveLabel">Saved</span>
+            <span id="saveLabel">Loading…</span>
           </div>
         </div>
       </div>
@@ -931,6 +971,11 @@
     </header>
 
     <main class="main">
+      <!-- Storage Blocked Warning Banner -->
+      <div id="storageWarnBanner" class="warn-banner">
+        <b>⚠️ Device storage is blocked in this browser window.</b> Progress won't survive closing. Open Vorbă in normal (non-Incognito) Chrome or from your installed Home Screen app icon.
+      </div>
+
       <!-- Install App Banner (only shown if Chrome fires beforeinstallprompt & not standalone) -->
       <div id="installBanner" class="install-banner">
         <div>
@@ -1068,8 +1113,16 @@
             <div style="font-size:16px;font-weight:800;">One-Device Auto-Save</div>
             <span id="persistBadge" class="stage-dot stage-mastered">Checking…</span>
           </div>
+          <div class="diag-grid">
+            <div class="diag-pill" id="diagLS">LS: …</div>
+            <div class="diag-pill" id="diagIDB">IDB: …</div>
+            <div class="diag-pill" id="diagCache">Cache: …</div>
+          </div>
           <div id="storageMeta" style="font-size:12.5px;color:var(--text-dim);line-height:1.5;margin-bottom:12px;">
-            Dual-layer IndexedDB + localStorage protection active. Saves silently on every tap and app switch.
+            Triple-layer protection active.
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="btn btn-ghost btn-sm" onclick="verifyStorageNow()">🧪 Test Save Now</button>
           </div>
           <details>
             <summary style="font-size:13px;font-weight:700;color:#93c5fd;cursor:pointer;">Backup / Transfer / Reset</summary>
@@ -1083,7 +1136,7 @@
         </div>
 
         <div class="card-muted" style="font-size:12px;color:var(--text-dim);text-align:center;">
-          Vorbă v2.0 · 360 Romanian Phrases · <span id="appModeStatus">Browser Mode</span>
+          Vorbă v2.1 · 360 Romanian Phrases · <span id="appModeStatus">Browser Mode</span>
         </div>
       </section>
     </main>
@@ -1107,15 +1160,18 @@
 
   <script>
     /* ============================================================
-       1. DUAL-LAYER ONE-DEVICE AUTO-SAVE (IndexedDB + localStorage)
+       1. TRIPLE-LAYER ONE-DEVICE AUTO-SAVE
+          (localStorage + IndexedDB + Cache API + Hydration Guard)
        ============================================================ */
     const LS_KEY = 'vorba_state_v2';
     const IDB_NAME = 'vorba_db';
     const IDB_STORE = 'kv';
+    const USER_CACHE_NAME = 'vorba-userdata-v1';
+    const USER_CACHE_REQ = './__vorba_userdata__.json';
 
     const DEFAULT_STATE = () => ({
       version: 2,
-      updatedAt: Date.now(),
+      updatedAt: 0, // 0 until real user progress is written — prevents fresh default beating saved data!
       xp: 0,
       streak: 0,
       bestStreak: 0,
@@ -1123,8 +1179,8 @@
       goalSeconds: 60,
       selectedTrack: 1,
       queueMode: 'smart',
-      history: {}, // { 'YYYY-MM-DD': { seconds: 0, reviews: 0, xp: 0, goalHit: false } }
-      cards: {},   // { id: { reps, interval, ease, due, lapses, lastSeen } }
+      history: {},
+      cards: {},
       settings: {
         autoSpeak: true,
         sfx: true,
@@ -1133,88 +1189,221 @@
       }
     });
 
+    function hasProgress(d) {
+      if (!d || typeof d !== 'object') return false;
+      if ((d.xp || 0) > 0 || (d.streak || 0) > 0) return true;
+      if (d.cards && Object.keys(d.cards).length > 0) return true;
+      if (d.history && Object.values(d.history).some((h) => (h?.seconds || 0) > 0 || (h?.reviews || 0) > 0)) return true;
+      return false;
+    }
+
+    function pickBestSnapshot(snapshots) {
+      const valid = snapshots.filter((s) => s && typeof s === 'object');
+      if (!valid.length) return null;
+      // Always prefer snapshots with actual progress over empty defaults
+      const withProg = valid.filter(hasProgress);
+      const pool = withProg.length ? withProg : valid;
+      pool.sort((a, b) => {
+        const scoreA = (a.updatedAt || 0);
+        const scoreB = (b.updatedAt || 0);
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return (b.xp || 0) - (a.xp || 0);
+      });
+      return pool[0];
+    }
+
     const StorageEngine = {
       db: null,
+      hydrated: false,
       persisted: false,
+      lastSavedAt: 0,
+      health: { ls: false, idb: false, cache: false },
 
       openDB() {
         return new Promise((resolve) => {
           if (!('indexedDB' in window)) return resolve(null);
+          if (this.db) return resolve(this.db);
           try {
             const req = indexedDB.open(IDB_NAME, 1);
             req.onupgradeneeded = () => {
               const db = req.result;
               if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
             };
-            req.onsuccess = () => { this.db = req.result; resolve(this.db); };
-            req.onerror = () => resolve(null);
-          } catch { resolve(null); }
+            req.onsuccess = () => {
+              this.db = req.result;
+              this.db.onclose = () => { this.db = null; };
+              this.db.onversionchange = () => {
+                try { this.db.close(); } catch {}
+                this.db = null;
+              };
+              this.health.idb = true;
+              resolve(this.db);
+            };
+            req.onerror = () => { this.health.idb = false; resolve(null); };
+          } catch {
+            this.health.idb = false;
+            resolve(null);
+          }
         });
       },
 
       readLS() {
         try {
+          // Verify LS is writable even if empty
+          localStorage.setItem('__vorba_probe__', '1');
+          localStorage.removeItem('__vorba_probe__');
+          this.health.ls = true;
           const raw = localStorage.getItem(LS_KEY);
           return raw ? JSON.parse(raw) : null;
-        } catch { return null; }
+        } catch {
+          this.health.ls = false;
+          return null;
+        }
       },
 
       writeLS(data) {
-        try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch {}
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(data));
+          this.health.ls = true;
+          return true;
+        } catch {
+          this.health.ls = false;
+          return false;
+        }
       },
 
-      readIDB() {
+      async readIDB() {
+        const db = await this.openDB();
+        if (!db) return null;
         return new Promise((resolve) => {
-          if (!this.db) return resolve(null);
           try {
-            const tx = this.db.transaction(IDB_STORE, 'readonly');
+            const tx = db.transaction(IDB_STORE, 'readonly');
             const req = tx.objectStore(IDB_STORE).get('state');
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
-          } catch { resolve(null); }
+          } catch {
+            this.db = null;
+            resolve(null);
+          }
         });
       },
 
-      writeIDB(data) {
+      async writeIDB(data) {
+        const db = await this.openDB();
+        if (!db) return false;
         return new Promise((resolve) => {
-          if (!this.db) return resolve(false);
           try {
-            const tx = this.db.transaction(IDB_STORE, 'readwrite');
+            const tx = db.transaction(IDB_STORE, 'readwrite');
             tx.objectStore(IDB_STORE).put(data, 'state');
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          } catch { resolve(false); }
+            tx.oncomplete = () => { this.health.idb = true; resolve(true); };
+            tx.onerror = () => { this.health.idb = false; resolve(false); };
+          } catch {
+            this.db = null;
+            this.health.idb = false;
+            resolve(false);
+          }
         });
+      },
+
+      async readCache() {
+        if (!('caches' in window)) return null;
+        try {
+          const cache = await caches.open(USER_CACHE_NAME);
+          this.health.cache = true;
+          const res = await cache.match(USER_CACHE_REQ);
+          if (!res) return null;
+          return await res.json();
+        } catch {
+          this.health.cache = false;
+          return null;
+        }
+      },
+
+      async writeCache(data) {
+        if (!('caches' in window)) return false;
+        try {
+          const cache = await caches.open(USER_CACHE_NAME);
+          const res = new Response(JSON.stringify(data), {
+            headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+          });
+          await cache.put(USER_CACHE_REQ, res);
+          this.health.cache = true;
+          return true;
+        } catch {
+          this.health.cache = false;
+          return false;
+        }
       },
 
       async init() {
+        // Read all 3 independent storage engines BEFORE enabling saves
         const lsData = this.readLS();
-        let merged = mergeWithDefaults(lsData);
-        await this.openDB();
-        const idbData = await this.readIDB();
-        if (idbData && (!lsData || (idbData.updatedAt || 0) > (lsData.updatedAt || 0))) {
-          merged = mergeWithDefaults(idbData);
+        const [idbData, cacheData] = await Promise.all([
+          this.readIDB(),
+          this.readCache()
+        ]);
+
+        const best = pickBestSnapshot([lsData, idbData, cacheData]);
+        const merged = mergeWithDefaults(best);
+
+        // Unlock saves ONLY AFTER hydration completes!
+        this.hydrated = true;
+
+        // Self-heal all 3 layers if we recovered data from any of them
+        if (best) {
+          this.lastSavedAt = merged.updatedAt || Date.now();
           this.writeLS(merged);
-        } else if (lsData) {
           this.writeIDB(merged);
+          this.writeCache(merged);
         }
 
+        // Request OS persistent storage lock asynchronously (NEVER block boot!)
         if (navigator.storage && navigator.storage.persist) {
-          try {
-            this.persisted = await navigator.storage.persisted();
-            if (!this.persisted) {
-              this.persisted = await navigator.storage.persist();
+          navigator.storage.persisted().then((already) => {
+            this.persisted = !!already;
+            if (!already) {
+              return navigator.storage.persist().then((granted) => {
+                this.persisted = !!granted;
+              });
             }
-          } catch {}
+          }).catch(() => {});
         }
+
+        const anyWorking = this.health.ls || this.health.idb || this.health.cache;
+        updateSaveBanner(!anyWorking);
+        setSaveIndicatorState(anyWorking ? 'saved' : 'error');
         return merged;
       },
 
-      save(data, silent = false) {
+      save(data, { silent = false, fastOnly = false, allowReset = false } = {}) {
+        // CRITICAL GUARD 1: Never write before hydration finishes
+        if (!this.hydrated) return false;
+
+        // CRITICAL GUARD 2: Never accidentally overwrite saved progress with an empty object
+        if (!allowReset && !hasProgress(data)) {
+          const existing = this.readLS();
+          if (hasProgress(existing)) return false;
+        }
+
         data.updatedAt = Date.now();
-        this.writeLS(data);
-        this.writeIDB(data);
+        this.lastSavedAt = data.updatedAt;
+
+        const lsOk = this.writeLS(data);
+
+        if (!fastOnly) {
+          this.writeIDB(data);
+          this.writeCache(data);
+        }
+
+        const ok = lsOk || this.health.idb || this.health.cache;
+        if (!ok) {
+          updateSaveBanner(true);
+          setSaveIndicatorState('error');
+          return false;
+        }
+
         if (!silent) pulseSaveIndicator();
+        return true;
       }
     };
 
@@ -1230,18 +1419,32 @@
       };
     }
 
-    let savePulseTimer = null;
-    function pulseSaveIndicator() {
+    function updateSaveBanner(showWarning) {
+      const el = document.getElementById('storageWarnBanner');
+      if (el) el.classList.toggle('show', !!showWarning);
+    }
+
+    function setSaveIndicatorState(mode) {
       const pill = document.getElementById('savePill');
       const lbl = document.getElementById('saveLabel');
       if (!pill || !lbl) return;
-      pill.classList.add('pulsing');
-      lbl.textContent = 'Saving…';
-      clearTimeout(savePulseTimer);
-      savePulseTimer = setTimeout(() => {
-        pill.classList.remove('pulsing');
+      pill.classList.remove('pulsing', 'error');
+      if (mode === 'error') {
+        pill.classList.add('error');
+        lbl.textContent = 'Not saving!';
+      } else if (mode === 'saving') {
+        pill.classList.add('pulsing');
+        lbl.textContent = 'Saving…';
+      } else {
         lbl.textContent = 'Saved';
-      }, 450);
+      }
+    }
+
+    let savePulseTimer = null;
+    function pulseSaveIndicator() {
+      setSaveIndicatorState('saving');
+      clearTimeout(savePulseTimer);
+      savePulseTimer = setTimeout(() => setSaveIndicatorState('saved'), 420);
     }
 
     /* ============================================================
@@ -1294,7 +1497,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
     function haptic(pattern) {
@@ -1426,7 +1629,7 @@
       } else {
         c.lapses = (c.lapses || 0) + 1;
         c.reps = Math.max(0, (c.reps || 0) - 1);
-        c.interval = 0.25; // revisit in ~6 hours
+        c.interval = 0.25;
         c.ease = Math.max(1.5, (c.ease || 2.5) - 0.2);
         c.due = now + 6 * 3600000;
       }
@@ -1513,7 +1716,6 @@
         return notRecent(tItems)[Math.floor(Math.random() * notRecent(tItems).length)];
       }
 
-      // Smart Mix: 55% due SRS reviews (if available), 45% new from selected/earliest track
       if (dueItems.length && (Math.random() < 0.58 || items.every((it) => getCardStage(it.id) !== 'new'))) {
         return notRecent(dueItems)[0];
       }
@@ -1524,7 +1726,6 @@
       const anyNew = items.filter((it) => getCardStage(it.id) === 'new');
       if (anyNew.length) return notRecent(anyNew)[0];
 
-      // Everything seen — pick lowest interval / oldest seen
       const sorted = [...items].sort((a, b) => getCardProgress(a.id).due - getCardProgress(b.id).due);
       return notRecent(sorted.slice(0, 12))[0];
     }
@@ -1534,7 +1735,7 @@
       const words = item.ro.split(/\s+/).filter(Boolean);
       const canBuild = words.length >= 3 && words.length <= 9;
 
-      if (stage === 'new' && STATE.settings.showIntro && !currentDrill?._justIntroduced) {
+      if (stage === 'new' && STATE.settings.showIntro) {
         return 'intro';
       }
       if (stage === 'new' || stage === 'learning') {
@@ -1542,7 +1743,6 @@
         if (canBuild) pool.push('architect');
         return pool[Math.floor(Math.random() * pool.length)];
       }
-      // Familiar / Mastered -> heavier active recall
       const pool = ['cloze', 'listen', 'snap'];
       if (canBuild) pool.push('architect', 'cloze');
       return pool[Math.floor(Math.random() * pool.length)];
@@ -1881,16 +2081,16 @@
        ============================================================ */
     function startActiveTimer() {
       if (sessionSecondsTick) clearInterval(sessionSecondsTick);
-      let unsavedTicks = 0;
+      let fullSyncTick = 0;
 
       sessionSecondsTick = setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || !StorageEngine.hydrated) return;
         const practiceActive = document.getElementById('view-practice').classList.contains('active');
         if (!practiceActive) return;
 
         const rec = getTodayRecord();
         rec.seconds += 1;
-        unsavedTicks += 1;
+        fullSyncTick += 1;
 
         if (!rec.goalHit && rec.seconds >= STATE.goalSeconds) {
           rec.goalHit = true;
@@ -1900,10 +2100,14 @@
           launchConfetti();
           showToast('🎉 Daily Goal Crushed! 2x Overtime XP Unlocked!');
           StorageEngine.save(STATE);
-          unsavedTicks = 0;
-        } else if (unsavedTicks >= 5) {
-          StorageEngine.save(STATE, true);
-          unsavedTicks = 0;
+          fullSyncTick = 0;
+        } else if (fullSyncTick >= 3) {
+          // Full 3-layer flush every 3s
+          StorageEngine.save(STATE, { silent: true, fastOnly: false });
+          fullSyncTick = 0;
+        } else {
+          // Instant sync localStorage write every single second!
+          StorageEngine.save(STATE, { silent: true, fastOnly: true });
         }
 
         updateHeaderAndStats();
@@ -1974,7 +2178,7 @@
        ============================================================ */
     function setQueueMode(mode) {
       STATE.queueMode = mode;
-      StorageEngine.save(STATE, true);
+      StorageEngine.save(STATE, { silent: true });
       updateQueuePills();
       loadNextDrill();
     }
@@ -2078,7 +2282,6 @@
         return;
       }
 
-      // Render up to 80 at a time for silky mobile scroll
       const slice = filtered.slice(0, 80);
       list.innerHTML = slice.map((it) => {
         const st = getCardStage(it.id);
@@ -2117,7 +2320,6 @@
       document.getElementById('profileStreakSub').textContent =
         `Best streak: ${STATE.bestStreak || streak} days · ${STATE.xp.toLocaleString()} total XP`;
 
-      // 14-day heatmap
       const grid = document.getElementById('heatmapGrid');
       let cells = '';
       for (let i = 13; i >= 0; i--) {
@@ -2129,33 +2331,57 @@
       }
       grid.innerHTML = cells;
 
-      // Goal buttons
       [60, 180, 300].forEach((sec) => {
         const btn = document.getElementById(`goal${sec}`);
         if (btn) btn.className = `btn btn-sm ${STATE.goalSeconds === sec ? 'btn-primary' : 'btn-ghost'}`;
       });
 
-      // Toggles
       document.getElementById('togAutoSpeak').className = 'toggle' + (STATE.settings.autoSpeak ? ' on' : '');
       document.getElementById('togSfx').className = 'toggle' + (STATE.settings.sfx ? ' on' : '');
       document.getElementById('togHaptics').className = 'toggle' + (STATE.settings.haptics ? ' on' : '');
       document.getElementById('togIntro').className = 'toggle' + (STATE.settings.showIntro ? ' on' : '');
 
-      // Storage badge
+      const h = StorageEngine.health;
+      const anyOk = h.ls || h.idb || h.cache;
       const badge = document.getElementById('persistBadge');
-      badge.textContent = StorageEngine.persisted ? 'Protected ✓' : 'Auto-Save On';
-      badge.className = 'stage-dot ' + (StorageEngine.persisted ? 'stage-mastered' : 'stage-familiar');
+      badge.textContent = !anyOk ? 'Blocked ✗' : (StorageEngine.persisted ? 'Locked ✓' : 'Active ✓');
+      badge.className = 'stage-dot ' + (!anyOk ? 'stage-err' : (StorageEngine.persisted ? 'stage-mastered' : 'stage-familiar'));
+
+      const setDiag = (id, label, ok) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = `${label}: ${ok ? '✓' : '✗'}`;
+        el.style.color = ok ? '#6ee7b7' : '#fda4af';
+      };
+      setDiag('diagLS', 'Local', h.ls);
+      setDiag('diagIDB', 'DB', h.idb);
+      setDiag('diagCache', 'Cache', h.cache);
 
       const seenCount = Object.keys(STATE.cards).length;
       const bytes = new Blob([JSON.stringify(STATE)]).size;
+      const lastStr = StorageEngine.lastSavedAt
+        ? new Date(StorageEngine.lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : 'not yet';
       document.getElementById('storageMeta').innerHTML =
-        `Dual-layer <b>IndexedDB + localStorage</b> active (${(bytes / 1024).toFixed(1)} KB · ${seenCount}/${CURRICULUM.items.length} phrases tracked). ` +
-        (StorageEngine.persisted
-          ? 'Android persistent storage lock granted — your progress is protected from browser cleanup.'
-          : 'Install Vorbă to your Android Home Screen to grant OS-level persistent storage lock.');
+        `<b>${seenCount}/${CURRICULUM.items.length}</b> phrases tracked (${(bytes / 1024).toFixed(1)} KB) · Last saved: <b>${lastStr}</b>.<br>` +
+        `Origin: <code>${escapeHtml(location.origin)}</code>`;
 
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
       document.getElementById('appModeStatus').textContent = isStandalone ? 'Standalone App Mode ✓' : 'Browser Mode';
+    }
+
+    async function verifyStorageNow() {
+      StorageEngine.save(STATE, { allowReset: true });
+      const ls = StorageEngine.readLS();
+      const idb = await StorageEngine.readIDB();
+      const cache = await StorageEngine.readCache();
+      renderProfile();
+      const okCount = [ls, idb, cache].filter((x) => x && x.updatedAt === STATE.updatedAt).length;
+      if (okCount > 0) {
+        showToast(`Verified ✓ Saved in ${okCount}/3 storage layers!`);
+      } else {
+        showToast('⚠️ Save blocked — avoid Incognito / Private mode');
+      }
     }
 
     function setGoalSeconds(sec) {
@@ -2165,7 +2391,7 @@
         rec.goalHit = true;
         updateStreakOnGoalHit();
       }
-      StorageEngine.save(STATE);
+      StorageEngine.save(STATE, { allowReset: true });
       updateHeaderAndStats();
       renderProfile();
       showToast(`Daily goal set to ${sec / 60} min`);
@@ -2173,7 +2399,7 @@
 
     function toggleSetting(key) {
       STATE.settings[key] = !STATE.settings[key];
-      StorageEngine.save(STATE);
+      StorageEngine.save(STATE, { allowReset: true });
       renderProfile();
       haptic(10);
     }
@@ -2198,7 +2424,7 @@
           const parsed = JSON.parse(reader.result);
           if (!parsed || typeof parsed !== 'object' || !parsed.cards) throw new Error();
           STATE = mergeWithDefaults(parsed);
-          StorageEngine.save(STATE);
+          StorageEngine.save(STATE, { allowReset: true });
           updateHeaderAndStats();
           renderProfile();
           showToast('Progress restored!');
@@ -2219,7 +2445,7 @@
       }
       resetArmed = false;
       STATE = DEFAULT_STATE();
-      StorageEngine.save(STATE);
+      StorageEngine.save(STATE, { allowReset: true });
       combo = 0;
       recentIds = [];
       updateHeaderAndStats();
@@ -2279,7 +2505,7 @@
     }
 
     /* ============================================================
-       8. PWA INSTALL PROMPT, SERVICE WORKER & BOOTSTRAP
+       8. PWA INSTALL PROMPT, LIFECYCLE FLUSH & BOOTSTRAP
        ============================================================ */
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -2309,13 +2535,20 @@
     window.addEventListener('offline', () => showToast('Offline mode — all 360 phrases ready!'));
     window.addEventListener('online', () => showToast('Back online'));
 
-    // Crash-safe flush on app switch / phone lock / page close
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) StorageEngine.save(STATE, true);
-    });
-    window.addEventListener('pagehide', () => StorageEngine.save(STATE, true));
+    function flushOnExit() {
+      if (StorageEngine.hydrated && hasProgress(STATE)) {
+        StorageEngine.save(STATE, { silent: true });
+      }
+    }
 
-    // Register static Service Worker after load
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushOnExit();
+    });
+    window.addEventListener('pagehide', flushOnExit);
+    window.addEventListener('beforeunload', flushOnExit);
+    window.addEventListener('blur', flushOnExit);
+    document.addEventListener('freeze', flushOnExit);
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
